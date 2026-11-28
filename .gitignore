@@ -1,0 +1,23 @@
+cat >> .gitignore <<'EOF'
+
+# Credentials and environment
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Python tooling
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Temporary files
+*.tmp
+*.log
+EOF
