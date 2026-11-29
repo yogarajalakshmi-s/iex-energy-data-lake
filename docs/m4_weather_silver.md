@@ -1,6 +1,6 @@
 # M4 — Weather and Spatial Silver
 
-Status: **complete, awaiting approval before M5.** Built 2026-11-28 from Bronze (no new downloads).
+Status: **approved.** Built 2026-11-28 from Bronze (no new downloads).
 
 ```bash
 PYTHONPATH=src uv run python -m iex_lake.cli silver weather   # -> data/silver/weather/*.parquet,
@@ -188,7 +188,8 @@ ranges per GFS run, and the ERA5 `source_file_id` and version. Other points:
 | Check | Result |
 |---|---|
 | Variables and heights | GFS 2t/2d/2r at 2 m, 10u/10v at 10 m, u/v at 100 m; ERA5 t2m, dew point, RH, wind 10 m and 100 m |
-| GRIB message checks | 1,472 / 1,472 pass; 0 issues |
+| GRIB message checks | 1,472 / 1,472 pass |
+| Report summary (`validation`) | **0 failed validation checks** (violated rules, severity `error`). **2 warnings** (data kept and flagged: 18 mapped cells are water in the GFS land mask; South District has no cell centre) and **6 documented limitations** (§7). Zero failed checks does not mean the data has no caveats. (Earlier wording, "0 issues", conflated these; corrected in M5.) |
 | Missing values | GFS 0, ERA5 0, summaries 0; minimum weight coverage 1.0 |
 | Unique keys | GFS (model, init, valid, cell) and ERA5 (valid, cell): unique |
 | Lead time | valid − init = step for all rows |

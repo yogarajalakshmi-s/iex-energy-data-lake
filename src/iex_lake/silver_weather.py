@@ -333,6 +333,16 @@ def lookup(lat, lon, valid_utc, gfs, era5, msg, static) -> dict:
 
 
 # ------------------------------------------------------------------ checks
+DOCUMENTED_LIMITATIONS = [
+    "GFS availability is the AWS S3 Last-Modified time (upper bound for the stored object), not NCEP publication time",
+    "ERA5 is received through Open-Meteo; processing beyond coordinate checks is unverified; wind speed only (no u/v)",
+    "GFS land-sea mask is binary 0/1, not a land fraction",
+    "coastal and border cells retain sea / foreign-territory influence under both weightings",
+    "geoBoundaries ADM1 is labelled 2011 but contains post-2019 units (Ladakh, DNH&DD); ADM2 has 735 features vs metadata 736",
+    "Mahe (Puducherry) overlaps the Kerala ADM1 polygon by 12%; not assigned to Kerala",
+]
+
+
 def coverage_checks(gfs, era5, msg, plan, dh, sh, wd, ws, cov, issues) -> dict:
     rep = {}
     # Required variables and heights
@@ -393,7 +403,20 @@ def coverage_checks(gfs, era5, msg, plan, dh, sh, wd, ws, cov, issues) -> dict:
     rep["summary_null_values"] = {"district_hourly": int(dh[["t2m_c", "wind10m_speed_mean_ms"]].isna().sum().sum()),
                                   "state_hourly": int(sh[["t2m_c", "wind10m_speed_mean_ms"]].isna().sum().sum())}
     rep["summary_min_weight_coverage"] = float(min(dh.weight_coverage.min(), sh.weight_coverage.min()))
-    rep["issues"] = issues
+    # Terminology: a *failed check* is a violated validation rule (severity error); a *warning* is a
+    # detected or documented property of the data that is kept and flagged; *limitations* are known
+    # scope/evidence gaps. "0 failed checks" does not mean "no warnings".
+    failed = [i for i in issues if i["severity"] == "error"]
+    warnings = [i for i in issues if i["severity"] != "error"]
+    if rep["mapped_cells_gfs_water"]:
+        warnings.append({"check": "mapped_cells_gfs_water", "severity": "warning",
+                         "detail": f"{rep['mapped_cells_gfs_water']} mapped cells are water in the GFS land mask; kept in w_area"})
+    for name in rep["districts_without_cell_centre"]:
+        warnings.append({"check": "district_without_cell_centre", "severity": "warning",
+                         "detail": f"{name}: area-weighted from intersecting cells, flagged low_spatial_support"})
+    rep["validation"] = {"n_failed_checks": len(failed), "failed_checks": failed,
+                         "n_warnings": len(warnings), "warnings": warnings,
+                         "documented_limitations": DOCUMENTED_LIMITATIONS}
     return rep
 
 

@@ -1,6 +1,6 @@
 # M3 — IEX Silver
 
-Status: **complete, awaiting approval before M4.** Built 2026-11-28 from the Bronze objects in
+Status: **approved.** Built 2026-11-28 from the Bronze objects in
 `manifests/bronze_manifest.jsonl` (one version of each IEX logical key).
 
 ```bash

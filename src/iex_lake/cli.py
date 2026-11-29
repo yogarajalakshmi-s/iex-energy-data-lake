@@ -8,6 +8,7 @@
     uv run python -m iex_lake.cli manifest compare    # local Bronze vs manifests/bronze_manifest.jsonl
     uv run python -m iex_lake.cli silver iex          # Bronze IEX JSON -> data/silver/iex/*.parquet
     uv run python -m iex_lake.cli silver weather      # GRIB2/ERA5/boundaries -> data/silver/weather/*.parquet
+    uv run python -m iex_lake.cli gold                # Silver -> data/gold/ (+ docs/gold_feature_registry.json)
 
 On macOS, if `No module named iex_lake` appears (the venv's .pth file gets the
 `hidden` flag and Python skips it), prefix commands with PYTHONPATH=src.
@@ -23,7 +24,7 @@ import collections
 import json
 from pathlib import Path
 
-from . import manifest, silver_iex, silver_weather
+from . import gold, manifest, silver_iex, silver_weather
 from .bronze import BronzeStore
 from .sources import boundaries, era5, gfs, iex
 
@@ -32,6 +33,8 @@ PLAN = ROOT / "plans" / "gfs_plan.json"
 TRACKED = Path("manifests")
 SILVER_IEX = Path("data/silver/iex")
 SILVER_WEATHER = Path("data/silver/weather")
+GOLD = Path("data/gold")
+REGISTRY_COPY = Path("docs/gold_feature_registry.json")  # tracked copy of the machine-readable registry
 
 
 def _latest_adm1(store: BronzeStore) -> dict:
@@ -142,6 +145,7 @@ def main(argv=None) -> None:
     m.add_argument("action", choices=["export", "compare"])
     s = sub.add_parser("silver")
     s.add_argument("source", choices=["iex", "weather"])
+    sub.add_parser("gold")
     sub.add_parser("summary")
     sub.add_parser("verify")
     a = p.parse_args(argv)
@@ -169,6 +173,12 @@ def main(argv=None) -> None:
         rep = silver_iex.build(BronzeStore(ROOT), SILVER_IEX)
         print(json.dumps({"row_counts": rep["row_counts"], "checks": rep["checks"],
                           "dq_issue_counts": rep["dq_issue_counts"]}, indent=1, default=str))
+    elif a.cmd == "gold":
+        rep = gold.build(SILVER_IEX, SILVER_WEATHER, GOLD, REGISTRY_COPY)
+        print(json.dumps({k: rep[k] for k in ("rows", "columns", "columns_by_role", "allowlist_sizes", "weather_coverage",
+                                              "selected_runs", "market_history")}
+                         | {"validation": {k: rep["validation"][k] for k in ("n_failed_checks", "failed_checks", "n_warnings")}},
+                         indent=1, default=str))
     elif a.cmd == "verify":
         verify()
     else:

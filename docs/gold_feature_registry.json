@@ -1,0 +1,862 @@
+{
+ "table": "dam_interval_gold",
+ "roles": {
+  "key": "row identity",
+  "target": "prediction target",
+  "feature_strict": "model input, strictly eligible",
+  "feature_assumption": "model input only under the documented market-availability assumption",
+  "retrospective_diagnostic": "never a model input",
+  "target_quality_flag": "derived from the target record; never a model input",
+  "metadata": "lineage, timing and coverage; not a model input"
+ },
+ "policies": {
+  "cutoff": "10:00 IST on D-1 (design assumption, not a verified market rule)",
+  "market_results_availability": "delivery day X assumed public at X 00:00 IST -1 days +15:00:00 = X-1 15:00 IST",
+  "gfs_availability": "max AWS S3 Last-Modified over all required GRIB2 records of the run <= cutoff",
+  "alignment": "hourly value at floor(interval_start_utc, 1 h); no interpolation, no forward-fill"
+ },
+ "allowlists": {
+  "strict": [
+   "cal_interval_of_day",
+   "cal_hour_ist",
+   "cal_day_of_week_ist",
+   "cal_is_weekend_ist",
+   "cal_month_ist",
+   "wx_gfs_kerala_t2m_c",
+   "wx_gfs_kerala_d2m_c",
+   "wx_gfs_kerala_rh2m_pct",
+   "wx_gfs_kerala_wind10m_ms",
+   "wx_gfs_kerala_wind100m_ms",
+   "wx_gfs_sikkim_t2m_c",
+   "wx_gfs_sikkim_d2m_c",
+   "wx_gfs_sikkim_rh2m_pct",
+   "wx_gfs_sikkim_wind10m_ms",
+   "wx_gfs_sikkim_wind100m_ms",
+   "wx_gfs_goa_t2m_c",
+   "wx_gfs_goa_d2m_c",
+   "wx_gfs_goa_rh2m_pct",
+   "wx_gfs_goa_wind10m_ms",
+   "wx_gfs_goa_wind100m_ms",
+   "wx_gfs_lead_h",
+   "wx_gfs_available"
+  ],
+  "assumption_based": [
+   "cal_interval_of_day",
+   "cal_hour_ist",
+   "cal_day_of_week_ist",
+   "cal_is_weekend_ist",
+   "cal_month_ist",
+   "wx_gfs_kerala_t2m_c",
+   "wx_gfs_kerala_d2m_c",
+   "wx_gfs_kerala_rh2m_pct",
+   "wx_gfs_kerala_wind10m_ms",
+   "wx_gfs_kerala_wind100m_ms",
+   "wx_gfs_sikkim_t2m_c",
+   "wx_gfs_sikkim_d2m_c",
+   "wx_gfs_sikkim_rh2m_pct",
+   "wx_gfs_sikkim_wind10m_ms",
+   "wx_gfs_sikkim_wind100m_ms",
+   "wx_gfs_goa_t2m_c",
+   "wx_gfs_goa_d2m_c",
+   "wx_gfs_goa_rh2m_pct",
+   "wx_gfs_goa_wind10m_ms",
+   "wx_gfs_goa_wind100m_ms",
+   "wx_gfs_lead_h",
+   "wx_gfs_available",
+   "mkt_mcp_lag1d_same_block_rs_per_mwh",
+   "mkt_mcv_lag1d_same_block_mw",
+   "mkt_mcp_lag7d_same_block_rs_per_mwh",
+   "mkt_mcv_lag7d_same_block_mw",
+   "mkt_mcp_mean_7d_same_block_rs_per_mwh",
+   "mkt_mcp_prev_day_mean_rs_per_mwh",
+   "mkt_mcp_prev_day_min_rs_per_mwh",
+   "mkt_mcp_prev_day_max_rs_per_mwh",
+   "mkt_mcv_prev_day_mean_mw"
+  ]
+ },
+ "columns": [
+  {
+   "name": "delivery_date",
+   "role": "key",
+   "unit": null,
+   "derivation": "IST delivery date from the independently generated calendar",
+   "source_lineage": "config window",
+   "availability_policy": "n/a",
+   "dtype": "object"
+  },
+  {
+   "name": "interval_no",
+   "role": "key",
+   "unit": null,
+   "derivation": "1-96, (minutes since 00:00 IST)/15 + 1",
+   "source_lineage": "config window",
+   "availability_policy": "n/a",
+   "dtype": "int16"
+  },
+  {
+   "name": "interval_start_ist",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "block start, Asia/Kolkata",
+   "source_lineage": "calendar",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "name": "interval_end_ist",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "block end; 24:00 = next day 00:00 IST",
+   "source_lineage": "calendar",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "name": "interval_start_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "start - 5:30",
+   "source_lineage": "calendar",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "interval_end_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "end - 5:30",
+   "source_lineage": "calendar",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "cutoff_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "10:00 IST on D-1 in UTC (04:30Z); same for all 96 blocks",
+   "source_lineage": "design assumption",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "cutoff_ist",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "cutoff_utc in IST",
+   "source_lineage": "design assumption",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "name": "cutoff_is_assumption",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "true: cutoff is not a verified market rule",
+   "source_lineage": "M1",
+   "availability_policy": "n/a",
+   "dtype": "bool"
+  },
+  {
+   "name": "weather_hour_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "floor(interval_start_utc, 1 h): hourly value used for this block",
+   "source_lineage": "calendar",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "target_mcp_rs_per_mwh",
+   "role": "target",
+   "unit": "Rs/MWh",
+   "derivation": "national DAM MCP (Unconstrained) as published",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "target_is_missing",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "no Silver row or null MCP",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "bool"
+  },
+  {
+   "name": "target_missing_reason",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "no_source_record / missing_value",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "target_source_file_id",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "Bronze source_file_id of the target",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "target_bronze_sha256",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "Bronze object hash",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "target_bronze_version",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "Bronze version selected in Silver",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "int64"
+  },
+  {
+   "name": "target_source_record_index",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "position in the response's data array",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "int64"
+  },
+  {
+   "name": "target_first_retrieved_utc",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "first retrieval of that Bronze version (not publication)",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "target_publication_ts_status",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "always 'unknown': IEX publication times not available",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "target_invalid_timestamp",
+   "role": "target_quality_flag",
+   "unit": null,
+   "derivation": "Silver invalid_timestamp",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); derived from the target record",
+   "dtype": "boolean"
+  },
+  {
+   "name": "target_is_duplicate",
+   "role": "target_quality_flag",
+   "unit": null,
+   "derivation": "Silver is_duplicate",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); derived from the target record",
+   "dtype": "boolean"
+  },
+  {
+   "name": "target_has_conflict",
+   "role": "target_quality_flag",
+   "unit": null,
+   "derivation": "Silver has_conflict",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); derived from the target record",
+   "dtype": "boolean"
+  },
+  {
+   "name": "target_at_price_ceiling",
+   "role": "target_quality_flag",
+   "unit": null,
+   "derivation": "target MCP >= 10000",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); derived from the target record",
+   "dtype": "boolean"
+  },
+  {
+   "name": "target_mcv_exceeds_bids",
+   "role": "target_quality_flag",
+   "unit": null,
+   "derivation": "Silver dq_issues mcv_exceeds_bids for this interval",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); derived from the target record",
+   "dtype": "bool"
+  },
+  {
+   "name": "retro_mcv_mw",
+   "role": "retrospective_diagnostic",
+   "unit": "MW",
+   "derivation": "target-interval MCV",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_mcv_mwh",
+   "role": "retrospective_diagnostic",
+   "unit": "MWh",
+   "derivation": "MCV x 0.25",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_purchase_bid_mw",
+   "role": "retrospective_diagnostic",
+   "unit": "MW",
+   "derivation": "target-interval purchase bids",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_sell_bid_mw",
+   "role": "retrospective_diagnostic",
+   "unit": "MW",
+   "derivation": "target-interval sell bids",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_final_scheduled_volume_mw",
+   "role": "retrospective_diagnostic",
+   "unit": "MW",
+   "derivation": "back-filled at T+2",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_congestion",
+   "role": "retrospective_diagnostic",
+   "unit": null,
+   "derivation": "target-interval congestion",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "bool"
+  },
+  {
+   "name": "retro_area_price_min_rs_per_mwh",
+   "role": "retrospective_diagnostic",
+   "unit": "Rs/MWh",
+   "derivation": "min of 13 area prices",
+   "source_lineage": "silver/iex/area_interval (Bronze IEX area-price JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_area_price_max_rs_per_mwh",
+   "role": "retrospective_diagnostic",
+   "unit": "Rs/MWh",
+   "derivation": "max of 13 area prices",
+   "source_lineage": "silver/iex/area_interval (Bronze IEX area-price JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_n_distinct_area_prices",
+   "role": "retrospective_diagnostic",
+   "unit": null,
+   "derivation": "distinct area prices",
+   "source_lineage": "silver/iex/area_interval (Bronze IEX area-price JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "int64"
+  },
+  {
+   "name": "retro_uncongested_area_price_mismatch",
+   "role": "retrospective_diagnostic",
+   "unit": null,
+   "derivation": "Silver uncongested_price_mismatch for any area",
+   "source_lineage": "silver/iex/area_interval (Bronze IEX area-price JSON)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective)",
+   "dtype": "bool"
+  },
+  {
+   "name": "cal_interval_of_day",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "= interval_no",
+   "source_lineage": "calendar",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "int16"
+  },
+  {
+   "name": "cal_hour_ist",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "IST hour of block start",
+   "source_lineage": "calendar",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "int16"
+  },
+  {
+   "name": "cal_day_of_week_ist",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "0 = Monday",
+   "source_lineage": "calendar",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "int16"
+  },
+  {
+   "name": "cal_is_weekend_ist",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "Saturday or Sunday",
+   "source_lineage": "calendar",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "bool"
+  },
+  {
+   "name": "cal_month_ist",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "IST month",
+   "source_lineage": "calendar",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "int16"
+  },
+  {
+   "name": "wx_gfs_kerala_t2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Kerala 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_kerala_d2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Kerala 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_kerala_rh2m_pct",
+   "role": "feature_strict",
+   "unit": "%",
+   "derivation": "Kerala 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_kerala_wind10m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Kerala 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_kerala_wind100m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Kerala 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_sikkim_t2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Sikkim 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_sikkim_d2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Sikkim 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_sikkim_rh2m_pct",
+   "role": "feature_strict",
+   "unit": "%",
+   "derivation": "Sikkim 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_sikkim_wind10m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Sikkim 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_sikkim_wind100m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Sikkim 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_goa_t2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Goa 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_goa_d2m_c",
+   "role": "feature_strict",
+   "unit": "degC",
+   "derivation": "Goa 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_goa_rh2m_pct",
+   "role": "feature_strict",
+   "unit": "%",
+   "derivation": "Goa 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_goa_wind10m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Goa 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_goa_wind100m_ms",
+   "role": "feature_strict",
+   "unit": "m/s",
+   "derivation": "Goa 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "dtype": "float64"
+  },
+  {
+   "name": "wx_gfs_lead_h",
+   "role": "feature_strict",
+   "unit": "h",
+   "derivation": "valid - init of the selected run",
+   "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight)",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "Int16"
+  },
+  {
+   "name": "wx_gfs_available",
+   "role": "feature_strict",
+   "unit": null,
+   "derivation": "all 15 GFS features non-null",
+   "source_lineage": "derived",
+   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "dtype": "bool"
+  },
+  {
+   "name": "wx_missing_reason",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "outside_supplementary_window / no_eligible_complete_run",
+   "source_lineage": "gfs_run_selection",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "wx_gfs_init_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "initialisation of the selected run",
+   "source_lineage": "gfs_run_selection / gfs_message",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "wx_gfs_run_availability_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "max S3 Last-Modified over the run's required records",
+   "source_lineage": "gfs_run_selection / gfs_message",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "wx_gfs_availability_basis",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "aws_s3_last_modified_upper_bound (not NCEP publication)",
+   "source_lineage": "gfs_run_selection / gfs_message",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  },
+  {
+   "name": "wx_gfs_valid_utc",
+   "role": "metadata",
+   "unit": "timestamp",
+   "derivation": "original forecast valid time used (= weather_hour_utc)",
+   "source_lineage": "gfs_run_selection / gfs_message",
+   "availability_policy": "n/a",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "name": "retro_era5_kerala_t2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Kerala ERA5 2 m air temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_kerala_d2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Kerala ERA5 2 m dew point temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_kerala_rh2m_pct",
+   "role": "retrospective_diagnostic",
+   "unit": "%",
+   "derivation": "Kerala ERA5 2 m relative humidity, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_kerala_wind10m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Kerala ERA5 10 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_kerala_wind100m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Kerala ERA5 100 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_sikkim_t2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Sikkim ERA5 2 m air temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_sikkim_d2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Sikkim ERA5 2 m dew point temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_sikkim_rh2m_pct",
+   "role": "retrospective_diagnostic",
+   "unit": "%",
+   "derivation": "Sikkim ERA5 2 m relative humidity, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_sikkim_wind10m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Sikkim ERA5 10 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_sikkim_wind100m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Sikkim ERA5 100 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_goa_t2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Goa ERA5 2 m air temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_goa_d2m_c",
+   "role": "retrospective_diagnostic",
+   "unit": "degC",
+   "derivation": "Goa ERA5 2 m dew point temperature, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_goa_rh2m_pct",
+   "role": "retrospective_diagnostic",
+   "unit": "%",
+   "derivation": "Goa ERA5 2 m relative humidity, area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_goa_wind10m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Goa ERA5 10 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "retro_era5_goa_wind100m_ms",
+   "role": "retrospective_diagnostic",
+   "unit": "m/s",
+   "derivation": "Goa ERA5 100 m wind speed (area-weighted mean of cell speeds), area-weighted, at weather_hour_utc",
+   "source_lineage": "silver/weather/state_hourly (ERA5 via Open-Meteo)",
+   "availability_policy": "not available at cutoff (target-interval outcome or retrospective); reanalysis, never a feature",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_lag1d_same_block_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "national MCP at interval_start - 1 day(s), null if that day is not assumed available",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcv_lag1d_same_block_mw",
+   "role": "feature_assumption",
+   "unit": "MW",
+   "derivation": "national MCV at interval_start - 1 day(s)",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_lag7d_same_block_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "national MCP at interval_start - 7 day(s), null if that day is not assumed available",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcv_lag7d_same_block_mw",
+   "role": "feature_assumption",
+   "unit": "MW",
+   "derivation": "national MCV at interval_start - 7 day(s)",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_mean_7d_same_block_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "mean of same-block MCP at lags 1..7 days; null unless all 7 exist and are eligible",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_prev_day_mean_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "mean of the 96 MCPs of D-1; null unless eligible and complete",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_prev_day_min_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "min of the 96 MCPs of D-1; null unless eligible and complete",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcp_prev_day_max_rs_per_mwh",
+   "role": "feature_assumption",
+   "unit": "Rs/MWh",
+   "derivation": "max of the 96 MCPs of D-1; null unless eligible and complete",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_mcv_prev_day_mean_mw",
+   "role": "feature_assumption",
+   "unit": "MW",
+   "derivation": "mean of the 96 MCVs of D-1",
+   "source_lineage": "silver/iex/national_interval (Bronze IEX market-snapshot JSON)",
+   "availability_policy": "assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications",
+   "dtype": "float64"
+  },
+  {
+   "name": "mkt_assumed_latest_available_delivery_date",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "latest delivery date assumed public by the cutoff",
+   "source_lineage": "policy",
+   "availability_policy": "n/a",
+   "dtype": "object"
+  },
+  {
+   "name": "mkt_missing_reason",
+   "role": "metadata",
+   "unit": null,
+   "derivation": "before_collected_history / source_missing_or_not_available_at_cutoff",
+   "source_lineage": "derived",
+   "availability_policy": "n/a",
+   "dtype": "str"
+  }
+ ]
+}
