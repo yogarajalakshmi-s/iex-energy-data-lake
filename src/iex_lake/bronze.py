@@ -132,7 +132,7 @@ class BronzeStore:
                 "source_url": meta.source_url,
                 "request": meta.request,
                 "original_filename": meta.original_filename,
-                "local_path": str(path.relative_to(self.root)),
+                "local_path": path.relative_to(self.root).as_posix(),  # portable: relative, forward slashes
                 "retrieval_ts_utc": meta.retrieval_ts_utc or utc_now(),
                 "publication_ts_utc": meta.publication_ts_utc,
                 "publication_ts_status": meta.publication_ts_status,

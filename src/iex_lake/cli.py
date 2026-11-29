@@ -4,6 +4,9 @@
     uv run python -m iex_lake.cli bronze iex|boundaries|era5|gfs|all [--refresh]
     uv run python -m iex_lake.cli summary             # counts and sizes from the manifest
     uv run python -m iex_lake.cli verify              # recompute hashes, check coverage
+    uv run python -m iex_lake.cli manifest export     # tracked, portable copy -> manifests/
+    uv run python -m iex_lake.cli manifest compare    # local Bronze vs manifests/bronze_manifest.jsonl
+    uv run python -m iex_lake.cli silver iex          # Bronze IEX JSON -> data/silver/iex/*.parquet
 
 On macOS, if `No module named iex_lake` appears (the venv's .pth file gets the
 `hidden` flag and Python skips it), prefix commands with PYTHONPATH=src.
@@ -19,11 +22,14 @@ import collections
 import json
 from pathlib import Path
 
+from . import manifest, silver_iex
 from .bronze import BronzeStore
 from .sources import boundaries, era5, gfs, iex
 
 ROOT = Path("data/bronze")
 PLAN = ROOT / "plans" / "gfs_plan.json"
+TRACKED = Path("manifests")
+SILVER_IEX = Path("data/silver/iex")
 
 
 def _latest_adm1(store: BronzeStore) -> dict:
@@ -33,7 +39,7 @@ def _latest_adm1(store: BronzeStore) -> dict:
     return recs[-1]
 
 
-def run_bronze(source: str, refresh: bool) -> None:
+def run_bronze(source: str, refresh: bool, plan_path: Path = PLAN) -> None:
     store = BronzeStore(ROOT)
     if source in ("iex", "all"):
         print(json.dumps(iex.ingest(store, refresh), indent=1))
@@ -44,9 +50,9 @@ def run_bronze(source: str, refresh: bool) -> None:
         bounds = boundaries.state_bounds((ROOT / adm1["local_path"]).read_bytes(), era5.config.STATES)
         print(json.dumps(era5.ingest(store, bounds, adm1["source_file_id"], refresh), indent=1))
     if source in ("gfs", "all"):
-        if not PLAN.exists():
-            raise SystemExit("no GFS plan: run `gfs-plan` first and review it")
-        res = gfs.ingest(store, json.loads(PLAN.read_text()), refresh=refresh)
+        if not plan_path.exists():
+            raise SystemExit(f"no GFS plan at {plan_path}: run `gfs-plan` or pass --plan manifests/gfs_plan.json")
+        res = gfs.ingest(store, json.loads(plan_path.read_text()), refresh=refresh)
         tot = collections.Counter()
         for r in res:
             tot.update({k: r[k] for k in ("stored", "skipped", "failed")})
@@ -129,6 +135,11 @@ def main(argv=None) -> None:
     b = sub.add_parser("bronze")
     b.add_argument("source", choices=["iex", "boundaries", "era5", "gfs", "all"])
     b.add_argument("--refresh", action="store_true")
+    b.add_argument("--plan", type=Path, default=PLAN, help="GFS plan to execute (e.g. the tracked manifests/gfs_plan.json)")
+    m = sub.add_parser("manifest")
+    m.add_argument("action", choices=["export", "compare"])
+    s = sub.add_parser("silver")
+    s.add_argument("source", choices=["iex"])
     sub.add_parser("summary")
     sub.add_parser("verify")
     a = p.parse_args(argv)
@@ -142,7 +153,16 @@ def main(argv=None) -> None:
         print("extra:", res["extra_run"] and {k: res["extra_run"][k] for k in ("init_utc", "covers_delivery_date", "latest_upload_utc")})
         print("estimate:", res["estimate"], "| plan written to", PLAN)
     elif a.cmd == "bronze":
-        run_bronze(a.source, a.refresh)
+        run_bronze(a.source, a.refresh, a.plan)
+    elif a.cmd == "manifest":
+        store = BronzeStore(ROOT)
+        res = (manifest.export(store, TRACKED, PLAN) if a.action == "export"
+               else manifest.compare(store, TRACKED / "bronze_manifest.jsonl"))
+        print(json.dumps(res, indent=1))
+    elif a.cmd == "silver":
+        rep = silver_iex.build(BronzeStore(ROOT), SILVER_IEX)
+        print(json.dumps({"row_counts": rep["row_counts"], "checks": rep["checks"],
+                          "dq_issue_counts": rep["dq_issue_counts"]}, indent=1, default=str))
     elif a.cmd == "verify":
         verify()
     else:

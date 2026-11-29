@@ -5,16 +5,15 @@ Status: **complete, awaiting approval before M3.** Run date: 2026-11-28.
 ## 1. How to run
 
 ```bash
-uv sync                                            # Python 3.12, stdlib only + pytest (dev)
-uv run pytest -q                                   # 30 tests, no network
+uv sync                                            # Python 3.12; Bronze is stdlib-only, Silver adds pandas + pyarrow
+uv run pytest -q                                   # all tests, no network
 PYTHONPATH=src uv run python -m iex_lake.cli gfs-plan        # HEAD survey -> data/bronze/plans/gfs_plan.json
 PYTHONPATH=src uv run python -m iex_lake.cli bronze all      # iex, boundaries, era5, gfs (resumable)
 PYTHONPATH=src uv run python -m iex_lake.cli bronze iex --refresh   # re-fetch: records unchanged/revised
 PYTHONPATH=src uv run python -m iex_lake.cli summary | verify
 ```
 
-`PYTHONPATH=src` works around a macOS quirk seen on this machine: files in `.venv` get the `hidden`
-flag, and Python 3.12 then skips the editable-install `.pth` file. Tests set `pythonpath = ["src"]`.
+`PYTHONPATH=src` works around a macOS issue on this machine (see §8). Tests set `pythonpath = ["src"]`.
 
 ## 2. Design
 
@@ -108,3 +107,52 @@ IEX and boundaries had 0 failures.
 - Market coupling status and the official DAM timeline remain secondary-evidence only. Investigation is paused
   by instruction, and the 10:00 IST cutoff stays provisional.
 - Storage came to 1.16 GB for GFS against a 0.8 GB estimate: messages average 779 KB, not the assumed ~0.5 MB.
+
+## 8. Reproducing Bronze (added before M3)
+
+`data/` is git-ignored. What is tracked instead is `manifests/`, a portable copy of the Bronze records:
+
+| File | Content |
+|---|---|
+| `manifests/bronze_manifest.jsonl` | Byte copy of `data/bronze/manifest.jsonl`: every retrieval event with logical key, SHA-256, size, URL, full request parameters, retrieval/availability timestamps. `local_path` is relative to the Bronze root (`objects/...`, forward slashes); no absolute paths (checked by `manifest export`). |
+| `manifests/bronze_failures.jsonl` | Failed attempts (the 5 ERA5 HTTP 400s). |
+| `manifests/gfs_plan.json` | The executed GFS plan (runs, steps, surveyed upload times). |
+
+Reconstruct on a clean checkout:
+
+```bash
+uv sync
+export PYTHONPATH=src                       # see "import issue" below
+uv run python -m iex_lake.cli bronze iex
+uv run python -m iex_lake.cli bronze boundaries
+uv run python -m iex_lake.cli bronze era5   # uses ADM1 bounds from the boundaries step
+uv run python -m iex_lake.cli bronze gfs --plan manifests/gfs_plan.json   # same runs/steps, no re-survey
+uv run python -m iex_lake.cli verify        # hashes + coverage
+uv run python -m iex_lake.cli manifest compare   # rebuilt Bronze vs tracked manifest
+```
+
+`manifest compare` reports, per reference object, `byte_identical`, `data_identical_only` (ERA5 responses
+whose only difference is Open-Meteo's `generationtime_ms`) or `missing_or_different`. On this machine:
+1,714 / 1,714 byte-identical (1,704 first versions + 10 ERA5 refresh versions).
+
+Expected differences on a rebuild elsewhere, which are recorded rather than hidden:
+- ERA5: different `generationtime_ms` → new byte version, same data hash.
+- IEX: the API returns its current state; if IEX has revised values, the rebuild records a `revised`
+  version and Silver's `value_revised` check lists the changed values.
+- GFS: S3 objects are immutable per run; the byte ranges are re-read from the `.idx` files.
+- geoBoundaries: the GeoJSON is pinned by snapshot hash; the "current" metadata may move on.
+
+After adding new Bronze events, run `manifest export` to refresh the tracked copy.
+
+### Import issue (time-boxed investigation, 5 min)
+
+`uv run python -c "import iex_lake"` fails with `No module named 'iex_lake'`. `python -v` shows
+`Skipping hidden .pth file: .../_editable_impl_iex_lake.pth`: Python 3.12 deliberately skips `.pth` files
+carrying the macOS `UF_HIDDEN` flag. The files carry `hidden` (one is also `compressed,dataless`, and a
+duplicate `_editable_impl_iex_lake 2.pth` exists), the pattern produced by iCloud "Desktop & Documents"
+sync, which is enabled here (`FXICloudDriveDesktop = 1`) and covers `~/Documents/GitHub/...`.
+`chflags nohidden` on the `.pth` makes the import work, but sync can set the flag again.
+
+Not a code problem; options: keep `PYTHONPATH=src` (current, documented); clone outside iCloud-synced
+folders; or point uv at a venv outside Documents (`UV_PROJECT_ENVIRONMENT=~/.venvs/iex-lake`).
+Tests are unaffected (`pythonpath = ["src"]`).

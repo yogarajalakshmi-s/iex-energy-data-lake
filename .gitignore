@@ -1,14 +1,28 @@
-cat >> .gitignore <<'EOF'
+# Raw and derived datasets (Bronze objects, Silver/Gold Parquet). Reconstruct with the
+# commands in docs/m2_bronze.md; the portable manifest in manifests/ is tracked.
+data/
+*.grib2
+*.grib
+*.idx
+*.nc
+*.parquet
+*.geojson
 
 # Credentials and environment
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+credentials*.json
+.cdsapirc
+.netrc
 
-# macOS
-.DS_Store
-
-# Python tooling
+# Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
@@ -17,7 +31,9 @@ htmlcov/
 build/
 dist/
 
+# macOS
+.DS_Store
+
 # Temporary files
 *.tmp
 *.log
-EOF
