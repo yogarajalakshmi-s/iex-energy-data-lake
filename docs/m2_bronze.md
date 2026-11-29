@@ -1,6 +1,6 @@
 # M2 — Bronze ingestion
 
-Status: **complete, awaiting approval before M3.** Run date: 2026-11-28.
+Status: **approved.** Run date: 2026-11-28.
 
 ## 1. How to run
 

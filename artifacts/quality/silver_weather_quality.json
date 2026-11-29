@@ -1,0 +1,290 @@
+{
+ "gfs_variables": [
+  "10u 10 m s**-1",
+  "10v 10 m s**-1",
+  "2d 2 K",
+  "2r 2 %",
+  "2t 2 K",
+  "u 100 m s**-1",
+  "v 100 m s**-1"
+ ],
+ "gfs_all_message_checks_pass": true,
+ "gfs_missing_values": 0,
+ "era5_missing_values": 0,
+ "gfs_unique_keys": true,
+ "era5_unique_keys": true,
+ "gfs_runs": [
+  "2026-09-04 18:00:00+00:00",
+  "2026-09-05 00:00:00+00:00",
+  "2026-09-06 00:00:00+00:00",
+  "2026-09-07 00:00:00+00:00",
+  "2026-09-08 00:00:00+00:00",
+  "2026-09-09 00:00:00+00:00",
+  "2026-09-10 00:00:00+00:00",
+  "2026-09-11 00:00:00+00:00"
+ ],
+ "gfs_lead_consistent": true,
+ "valid_hours_with_2plus_runs": 36,
+ "overlapping_run_pairs": [
+  {
+   "run_a": "2026-09-04 18:00:00+00:00",
+   "run_b": "2026-09-05 00:00:00+00:00",
+   "shared_valid_hours": 26
+  },
+  {
+   "run_a": "2026-09-04 18:00:00+00:00",
+   "run_b": "2026-09-06 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-05 00:00:00+00:00",
+   "run_b": "2026-09-06 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-06 00:00:00+00:00",
+   "run_b": "2026-09-07 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-07 00:00:00+00:00",
+   "run_b": "2026-09-08 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-08 00:00:00+00:00",
+   "run_b": "2026-09-09 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-09 00:00:00+00:00",
+   "run_b": "2026-09-10 00:00:00+00:00",
+   "shared_valid_hours": 2
+  },
+  {
+   "run_a": "2026-09-10 00:00:00+00:00",
+   "run_b": "2026-09-11 00:00:00+00:00",
+   "shared_valid_hours": 2
+  }
+ ],
+ "delivery_day_coverage": [
+  {
+   "delivery_date": "2026-09-06",
+   "ist_window_utc": [
+    "2026-09-05 18:30:00+00:00",
+    "2026-09-06 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-05 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-07",
+   "ist_window_utc": [
+    "2026-09-06 18:30:00+00:00",
+    "2026-09-07 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-06 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-08",
+   "ist_window_utc": [
+    "2026-09-07 18:30:00+00:00",
+    "2026-09-08 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-07 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-09",
+   "ist_window_utc": [
+    "2026-09-08 18:30:00+00:00",
+    "2026-09-09 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-08 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-10",
+   "ist_window_utc": [
+    "2026-09-09 18:30:00+00:00",
+    "2026-09-10 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-09 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-11",
+   "ist_window_utc": [
+    "2026-09-10 18:30:00+00:00",
+    "2026-09-11 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-10 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  },
+  {
+   "delivery_date": "2026-09-12",
+   "ist_window_utc": [
+    "2026-09-11 18:30:00+00:00",
+    "2026-09-12 18:30:00+00:00"
+   ],
+   "hours_in_window": 24,
+   "primary_run": "2026-09-11 00:00:00+00:00",
+   "gfs_primary_hours_present": 24,
+   "gfs_bracketing_hours_present": true,
+   "era5_hours_present": 24
+  }
+ ],
+ "era5_hours": {
+  "first": "2026-09-05 00:00:00+00:00",
+  "last": "2026-09-12 23:00:00+00:00",
+  "n_hours": 192,
+  "contiguous": true
+ },
+ "ist_conversion_example": {
+  "utc": "2026-09-05T18:30:00Z",
+  "ist": "2026-09-06 00:00:00+05:30"
+ },
+ "district_weight_sums": {
+  "w_area": [
+   0.9999999999999999,
+   1.0
+  ],
+  "w_area_landmask": [
+   0.9999999999999999,
+   1.0
+  ]
+ },
+ "state_weight_sums": {
+  "w_area": [
+   0.9999999999999998,
+   0.9999999999999999
+  ],
+  "w_area_landmask": [
+   0.9999999999999998,
+   0.9999999999999998
+  ]
+ },
+ "district_coverage_fraction_min": 0.9999999999999964,
+ "districts_without_cell_centre": [
+  "South District"
+ ],
+ "districts_low_spatial_support": [
+  "South District"
+ ],
+ "districts_landmask_fallback": [],
+ "cell_classes": {
+  "interior": 66,
+  "coastal_mixed": 35,
+  "border_mixed": 17
+ },
+ "mapped_cells": 118,
+ "mapped_cells_gfs_water": 18,
+ "summary_rows": {
+  "district_hourly": 16000,
+  "state_hourly": 2400
+ },
+ "summary_null_values": {
+  "district_hourly": 0,
+  "state_hourly": 0
+ },
+ "summary_min_weight_coverage": 0.9999999999999999,
+ "validation": {
+  "n_failed_checks": 0,
+  "failed_checks": [],
+  "n_warnings": 2,
+  "warnings": [
+   {
+    "check": "mapped_cells_gfs_water",
+    "severity": "warning",
+    "detail": "18 mapped cells are water in the GFS land mask; kept in w_area"
+   },
+   {
+    "check": "district_without_cell_centre",
+    "severity": "warning",
+    "detail": "South District: area-weighted from intersecting cells, flagged low_spatial_support"
+   }
+  ],
+  "documented_limitations": [
+   "GFS availability is the AWS S3 Last-Modified time (upper bound for the stored object), not NCEP publication time",
+   "ERA5 is received through Open-Meteo; processing beyond coordinate checks is unverified; wind speed only (no u/v)",
+   "GFS land-sea mask is binary 0/1, not a land fraction",
+   "coastal and border cells retain sea / foreign-territory influence under both weightings",
+   "geoBoundaries ADM1 is labelled 2011 but contains post-2019 units (Ladakh, DNH&DD); ADM2 has 735 features vs metadata 736",
+   "Mahe (Puducherry) overlaps the Kerala ADM1 polygon by 12%; not assigned to Kerala"
+  ]
+ },
+ "lsm_constant_across_runs": true,
+ "gfs_grid_index_mismatches_vs_eccodes_nearest": 0,
+ "row_counts": {
+  "gfs_grid_hourly": 56160,
+  "gfs_message": 1472,
+  "gfs_static": 2160,
+  "era5_grid_hourly": 51840,
+  "district_boundary": 20,
+  "state_boundary": 6,
+  "state_boundary_comparison": 3,
+  "district_state_assignment": 29,
+  "grid_district_weight": 193,
+  "grid_state_weight": 118,
+  "district_coverage": 20,
+  "district_hourly": 16000,
+  "state_hourly": 2400
+ },
+ "boundary_comparison": [
+  {
+   "state": "Kerala",
+   "n_districts": 14,
+   "district_union_km2": 38910.8887,
+   "adm1_km2": 38809.808,
+   "intersection_km2": 38651.7464,
+   "union_only_km2": 259.1423,
+   "adm1_only_km2": 158.0616,
+   "iou": 0.9893,
+   "area_diff_pct": 0.2605,
+   "district_self_overlap_km2": -0.0
+  },
+  {
+   "state": "Sikkim",
+   "n_districts": 4,
+   "district_union_km2": 7145.8831,
+   "adm1_km2": 7105.8815,
+   "intersection_km2": 7067.5817,
+   "union_only_km2": 78.3014,
+   "adm1_only_km2": 38.2998,
+   "iou": 0.9838,
+   "area_diff_pct": 0.5629,
+   "district_self_overlap_km2": 0.0
+  },
+  {
+   "state": "Goa",
+   "n_districts": 2,
+   "district_union_km2": 3643.2604,
+   "adm1_km2": 3621.5266,
+   "intersection_km2": 3597.9201,
+   "union_only_km2": 45.3403,
+   "adm1_only_km2": 23.6064,
+   "iou": 0.9812,
+   "area_diff_pct": 0.6001,
+   "district_self_overlap_km2": -0.0
+  }
+ ]
+}

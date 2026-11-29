@@ -205,7 +205,7 @@ UTC→IST; availability = latest upload; ERA5 nulls kept; equal-area vs geodesic
 repaired and flagged; district union vs ADM1; weight normalisation; a district with no centre; coastal
 classification; land-mask exclusion and fallback; weighted district and state means (state ≠ plain mean of
 districts); vector vs scalar wind; missing-value renormalisation and null; determinism; lookup.
-Full suite: **59 passed**.
+Full suite at M4: **59 passed** (87 at M6).
 
 ## 7. Limitations
 

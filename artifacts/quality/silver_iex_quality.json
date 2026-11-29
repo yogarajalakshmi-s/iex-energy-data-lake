@@ -1,0 +1,63 @@
+{
+ "row_counts": {
+  "national_interval_history": 8640,
+  "national_interval": 8640,
+  "area_interval_history": 112320,
+  "area_interval": 112320,
+  "daily_summary": 90,
+  "daily_reconciliation": 540,
+  "dq_issues": 6397
+ },
+ "expected_intervals": 8640,
+ "checks": {
+  "national_unique_keys": 8640,
+  "national_days": 90,
+  "national_days_not_96": [],
+  "area_unique_keys": 112320,
+  "bid_areas": [
+   "A1",
+   "A2",
+   "E1",
+   "E2",
+   "N1",
+   "N2",
+   "N3",
+   "S1",
+   "S2",
+   "S3",
+   "W1",
+   "W2",
+   "W3"
+  ],
+  "congested_intervals": 371,
+  "intervals_mcp_at_10000": 3680,
+  "area_rows_differing_from_national": 11196,
+  "area_rows_uncongested_mismatch": 6396,
+  "intervals_uncongested_with_area_mismatch": 492,
+  "intervals_congested_with_no_area_difference": 0,
+  "area_prices_distinct_in_uncongested_mismatch_intervals": [
+   1
+  ],
+  "days_with_uncongested_mismatch": 28,
+  "days_with_uncongested_mismatch_but_no_congested_block": [],
+  "first_day_with_congestion": "2026-09-28",
+  "max_abs_uncongested_diff_rs_per_mwh": 1521.2599999999993,
+  "reconciliation_rows": 540,
+  "reconciliation_status": {
+   "ok": 540
+  },
+  "reconciliation_max_abs_diff": {
+   "final_scheduled_volume_mwh": 0.06750000000465661,
+   "mcp_simple_mean_rs_per_mwh": 0.0068749999995816324,
+   "mcp_volume_weighted_rs_per_mwh": 0.004995118553779321,
+   "mcv_mwh": 0.06750000000465661,
+   "purchase_bid_mwh": 0.08500000007916242,
+   "sell_bid_mwh": 0.08500000002095476
+  },
+  "days_fsv_differs_from_mcv_daily": 30
+ },
+ "dq_issue_counts": {
+  "area_interval/uncongested_area_price_mismatch/warning": 6396,
+  "national_interval/mcv_exceeds_bids/error": 1
+ }
+}

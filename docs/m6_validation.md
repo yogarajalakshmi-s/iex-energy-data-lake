@@ -1,6 +1,6 @@
 # M6 — Final validation and reproducibility
 
-Status: **complete, awaiting approval before M7.** Audit performed 2026-11-29 on the real collected data.
+Status: **approved.** Audit performed 2026-11-29 on the real collected data.
 No new downloads, no model, no new infrastructure.
 
 ```bash
@@ -26,7 +26,7 @@ Status: **S** = satisfied, **P** = partially satisfied, **U** = unresolved. "V:"
 
 | # | Requirement | Implementation | Output | Evidence | Status | Limitation |
 |---|---|---|---|---|---|---|
-| R1 | Preserve the original assignment brief (M0) | — | — | Not found in the repo or its history | **U** | Add the brief (e.g. `docs/assignment_brief.pdf`) |
+| R1 | Preserve the original assignment brief (M0) | — | — | Brief supplied 2026-11-29 and audited in §1a; not committed, at the submitter's instruction | W | Waived by the submitter; the supplied text was truncated mid-sentence in the Interview 1 section |
 | R2 | 90 consecutive delivery days, national DAM | `sources/iex.py`, `silver_iex.build` | `national_interval` | V: national_90_days_8640_unique; T: test_silver_iex | S | — |
 | R3 | MCP and MCV at 15-min, 96 per day, 8,640 | `silver_iex.national_rows`, `expected_calendar` | `national_interval` | V: national_90_days_8640_unique, mcp_mcv_present | S | — |
 | R4 | Area-level data, areas identified | `silver_iex.area_rows` | `area_interval` (13 areas) | V: all_13_bid_areas_complete | S | — |
@@ -96,14 +96,59 @@ Status: **S** = satisfied, **P** = partially satisfied, **U** = unresolved. "V:"
 
 | # | Requirement | Implementation | Output | Evidence | Status | Limitation |
 |---|---|---|---|---|---|---|
-| R46 | Reproducible execution instructions | docs m2 §8, m3–m6 | — | §4 fresh-copy run | P | Single README pending (M7) |
+| R46 | Reproducible execution instructions | `README.md` (M7), docs m2 §8, m3–m6 | — | §4 fresh-copy run; README commands checked against the CLI (M7) | S | — |
 | R47 | Known limitations stated | docs, dq reports `documented_limitations` | — | — | S | — |
 | R48 | Licence and attribution of collected data | M1 §6 | — | — | **U** | IEX API terms unreviewed; Open-Meteo free tier is non-commercial (your call); ODbL share-alike for ADM2 |
 
-**Totals (48 requirements): 39 satisfied, 6 partially satisfied, 3 unresolved.**
-- Unresolved: R1 (brief not in repo), R29 (no authoritative DAM timeline), R48 (licensing decisions).
-- Partially satisfied: R21, R30, R37, R43, R44, R46.
+**Totals (48 requirements): 40 satisfied, 5 partially satisfied, 2 unresolved, 1 waived** (W = R1, after the final audit; R46 satisfied since M7).
+- Unresolved: R29 (no authoritative DAM timeline), R48 (licensing decisions).
+- Partially satisfied: R21, R30, R37, R43, R44.
 - "Satisfied" rows may still carry a documented limitation (e.g. R10, R13, R14).
+
+## 1a. Compliance with the original assignment brief (final audit, 2026-11-29)
+
+The brief was supplied by the submitter and is not committed. The supplied text ends mid-sentence in the
+"What we'll discuss in Interview 1" section, so any later instructions (for example on submission format or
+repository access) could not be checked.
+
+Class: **M** = mandatory deliverable in the brief, **O** = optional or conditional in the brief, **I** = interview
+preparation (no artifact required). Internal engineering requirements from CLAUDE.md, such as the strict and
+assumption allowlists, cutoff policy, determinism and the E2E validator, are covered in §1 and go beyond the
+brief.
+
+| # | Brief requirement | Class | Evidence | Status | Note |
+|---|---|---|---|---|---|
+| B1 | MCP and MCV, 90 consecutive delivery days, national DAM | M | R2, R3; `national_interval` 8,640 rows | S | — |
+| B2 | Area-level data for the same dates, each area identified | O (if available) | R4; 13 bid areas × 8,640 | S | — |
+| B3 | Original 15-min intervals, 96/day, 8,640; each with MCP and MCV | M | R3; 0 missing MCP/MCV | S | — |
+| B4 | Flag missing values and missing or duplicate intervals **in each series** | M | R5; national and per-area flags plus `dq_issues` | S | None found in the real data |
+| B5 | Option 2: 7 consecutive days in the window; 3 states, one with a major coastal city and one small or hilly | M | R9; Kerala (Kochi), Sikkim (small, hilly), Goa (small) | S | — |
+| B6 | Hourly gridded reanalysis and archived forecasts | M | R10, R11 | S | Reanalysis comes through Open-Meteo |
+| B7 | ≥ 2 runs predicting some of the same hours; when each was issued, when available (if verifiable), valid hour | M | R11, R13; 8 runs, 18Z 09-04 and 00Z 09-05 share 26 hours | S | Availability is the AWS upload time (upper bound) |
+| B8 | 2 m temperature, 2 m dew point/humidity, wind at 10 m and 100 m, for both datasets | M | R12 | S | ERA5 via Open-Meteo gives wind speed only; GFS gives u/v |
+| B9 | Hourly summaries for each district and state | M | R15; 20 districts, 3 states | S | — |
+| B10 | Example lookup at a latitude/longitude | M | R19; Kochi | S | — |
+| B11 | Explain cell-to-district assignment and how summaries are calculated | M | M4 §3–4; README | S | — |
+| B12 | Coastal land/water cells; districts with few or no centres | M | R17, R18 | S | Sea influence is not removed |
+| B13 | Source and date of the district and state boundaries | M | R14; M4 §2; README | S | Vintage inconsistencies disclosed |
+| B14 | Describe extension to more variables and runs | M | M4 §8, M5 §12; README | S | — |
+| B15 | One data lake with Bronze, Silver and Gold (local files are enough) | M | README Architecture | S | — |
+| B16 | Bronze: files as received, origin, retrieval time, keep both versions of revised files | M | R22, R23 | S | — |
+| B17 | Silver: row meaning and unique keys; units and time zones; missing and overlapping records; trace to source file | M | R25; M3 §1–2, M4 §1 | S | — |
+| B18 | Silver: reconstruct which version of the data was available at a given time | M | R44, R37; `_history` tables, manifest retrieval times, GFS availability times | P | Information is kept, but there is no "as-of" build. For IEX, only our retrieval times are known, not publication. |
+| B19 | Gold: single table, one row per 15-min interval, 8,640 rows, for predicting national MCP | M | R27; `dam_interval_gold` 8,640 × 87 | S | Generated locally, not committed (licensing) |
+| B20 | Gold: choose the columns and explain each one | M | `docs/gold_feature_registry.json` (87 entries), M5 §6–8 | S | — |
+| B21 | Gold: align hourly data to 15-min rows and handle the remaining dates; explain both | M | M5 §5, §9; README | S | Floor to the UTC hour; nulls with reasons outside the 7 days |
+| B22 | Review and understand the code; explain the design choices | I | Milestone docs, README | — | Submitter's responsibility |
+| B23 | Interview 1 topics: DAM mechanics, MCP/MCV, publication timing, pre-auction information; sources and table design; daily updates, missing intervals, recovery | I | M1 §1.5–1.7, README, `docs/operations.md` | — | The DAM timeline is secondary evidence (R29) |
+
+**Brief totals:** of the 21 deliverables (B1–B21), 20 are satisfied and 1 is partially satisfied (B18). No
+mandatory deliverable is missing.
+
+**Datasets not in Git:** the visible brief asks for a data lake built with "local files and tables" and a Gold
+table. It does not require committing datasets. The Gold table exists locally (`data/gold/`) and can be rebuilt
+from the tracked manifest. Whether to share it with reviewers separately is a licensing decision for the
+submitter (R48).
 
 ## 2. End-to-end validation (real data)
 
@@ -190,7 +235,7 @@ Immediately after cloning, a reviewer has:
 - `docs/gold_feature_registry.json`;
 - `docs/m6_validation_report.json`.
 
-**Recommended additional, small and redistributable artifacts** (for M7; not added yet):
+**Small, redistributable artifacts** (recommended at M6; items 1–3 added in M7 under `artifacts/`; item 4 was not added):
 1. The three dq reports as JSON (`dq_report.json`, `weather_dq_report.json`, `gold_dq_report.json`). They hold
    counts, schemas and checks, and only aggregate IEX statistics.
 2. Schemas for all Silver and Gold tables (already inside the dq reports).

@@ -1,0 +1,356 @@
+{
+ "national_interval": [
+  {
+   "column": "delivery_date",
+   "dtype": "object"
+  },
+  {
+   "column": "interval_no",
+   "dtype": "Int16"
+  },
+  {
+   "column": "period_label",
+   "dtype": "str"
+  },
+  {
+   "column": "interval_start_ist",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "column": "interval_end_ist",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "column": "interval_start_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "interval_end_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "invalid_timestamp",
+   "dtype": "bool"
+  },
+  {
+   "column": "mcp_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "mcv_mw",
+   "dtype": "float64"
+  },
+  {
+   "column": "purchase_bid_mw",
+   "dtype": "float64"
+  },
+  {
+   "column": "sell_bid_mw",
+   "dtype": "float64"
+  },
+  {
+   "column": "final_scheduled_volume_mw",
+   "dtype": "float64"
+  },
+  {
+   "column": "mcv_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "congestion",
+   "dtype": "bool"
+  },
+  {
+   "column": "congestion_raw",
+   "dtype": "str"
+  },
+  {
+   "column": "is_missing_mcp",
+   "dtype": "bool"
+  },
+  {
+   "column": "is_missing_mcv",
+   "dtype": "bool"
+  },
+  {
+   "column": "source_file_id",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_logical_key",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_sha256",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_version",
+   "dtype": "int64"
+  },
+  {
+   "column": "first_retrieved_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "is_selected_version",
+   "dtype": "bool"
+  },
+  {
+   "column": "source_record_index",
+   "dtype": "int64"
+  },
+  {
+   "column": "source_record_json",
+   "dtype": "str"
+  },
+  {
+   "column": "is_duplicate",
+   "dtype": "bool"
+  },
+  {
+   "column": "has_conflict",
+   "dtype": "bool"
+  }
+ ],
+ "area_interval": [
+  {
+   "column": "delivery_date",
+   "dtype": "object"
+  },
+  {
+   "column": "interval_no",
+   "dtype": "Int16"
+  },
+  {
+   "column": "bid_area",
+   "dtype": "str"
+  },
+  {
+   "column": "timeperiod_label",
+   "dtype": "str"
+  },
+  {
+   "column": "interval_start_ist",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "column": "interval_end_ist",
+   "dtype": "datetime64[us, Asia/Kolkata]"
+  },
+  {
+   "column": "interval_start_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "interval_end_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "invalid_timestamp",
+   "dtype": "bool"
+  },
+  {
+   "column": "area_price_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "is_missing_price",
+   "dtype": "bool"
+  },
+  {
+   "column": "source_file_id",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_logical_key",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_sha256",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_version",
+   "dtype": "int64"
+  },
+  {
+   "column": "first_retrieved_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "is_selected_version",
+   "dtype": "bool"
+  },
+  {
+   "column": "source_record_index",
+   "dtype": "int64"
+  },
+  {
+   "column": "source_record_json",
+   "dtype": "str"
+  },
+  {
+   "column": "is_duplicate",
+   "dtype": "bool"
+  },
+  {
+   "column": "has_conflict",
+   "dtype": "bool"
+  },
+  {
+   "column": "national_mcp_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "national_congestion",
+   "dtype": "bool"
+  },
+  {
+   "column": "price_diff_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "price_differs_from_national",
+   "dtype": "bool"
+  },
+  {
+   "column": "uncongested_price_mismatch",
+   "dtype": "bool"
+  }
+ ],
+ "daily_summary": [
+  {
+   "column": "delivery_date",
+   "dtype": "object"
+  },
+  {
+   "column": "mcp_simple_mean_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "mcp_volume_weighted_rs_per_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "mcv_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "purchase_bid_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "sell_bid_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "final_scheduled_volume_mwh",
+   "dtype": "float64"
+  },
+  {
+   "column": "source_file_id",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_logical_key",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_sha256",
+   "dtype": "str"
+  },
+  {
+   "column": "bronze_version",
+   "dtype": "int64"
+  },
+  {
+   "column": "first_retrieved_utc",
+   "dtype": "datetime64[us, UTC]"
+  },
+  {
+   "column": "is_selected_version",
+   "dtype": "bool"
+  },
+  {
+   "column": "source_record_index",
+   "dtype": "int64"
+  },
+  {
+   "column": "source_record_json",
+   "dtype": "str"
+  }
+ ],
+ "daily_reconciliation": [
+  {
+   "column": "delivery_date",
+   "dtype": "object"
+  },
+  {
+   "column": "metric",
+   "dtype": "str"
+  },
+  {
+   "column": "n_intervals",
+   "dtype": "int64"
+  },
+  {
+   "column": "computed_from_intervals",
+   "dtype": "float64"
+  },
+  {
+   "column": "reported_daily",
+   "dtype": "float64"
+  },
+  {
+   "column": "diff",
+   "dtype": "float64"
+  },
+  {
+   "column": "tolerance",
+   "dtype": "float64"
+  },
+  {
+   "column": "within_tolerance",
+   "dtype": "bool"
+  },
+  {
+   "column": "status",
+   "dtype": "str"
+  }
+ ],
+ "dq_issues": [
+  {
+   "column": "check",
+   "dtype": "str"
+  },
+  {
+   "column": "severity",
+   "dtype": "str"
+  },
+  {
+   "column": "table",
+   "dtype": "str"
+  },
+  {
+   "column": "delivery_date",
+   "dtype": "object"
+  },
+  {
+   "column": "interval_no",
+   "dtype": "int16"
+  },
+  {
+   "column": "bid_area",
+   "dtype": "str"
+  },
+  {
+   "column": "source_file_id",
+   "dtype": "str"
+  },
+  {
+   "column": "detail",
+   "dtype": "str"
+  }
+ ]
+}

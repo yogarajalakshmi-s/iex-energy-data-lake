@@ -238,7 +238,7 @@ and the 7-day mean for the first 7 days (672), `mkt_missing_reason = before_coll
 - **Determinism:** two builds byte-identical.
 - **Real data:** a build on the real Silver tables, when present.
 
-Full suite: **82 passed**.
+Full suite at M5: **82 passed** (87 at M6).
 
 ## 11. Limitations
 
