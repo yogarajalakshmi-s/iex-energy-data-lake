@@ -7,6 +7,7 @@
     uv run python -m iex_lake.cli manifest export     # tracked, portable copy -> manifests/
     uv run python -m iex_lake.cli manifest compare    # local Bronze vs manifests/bronze_manifest.jsonl
     uv run python -m iex_lake.cli silver iex          # Bronze IEX JSON -> data/silver/iex/*.parquet
+    uv run python -m iex_lake.cli silver weather      # GRIB2/ERA5/boundaries -> data/silver/weather/*.parquet
 
 On macOS, if `No module named iex_lake` appears (the venv's .pth file gets the
 `hidden` flag and Python skips it), prefix commands with PYTHONPATH=src.
@@ -22,7 +23,7 @@ import collections
 import json
 from pathlib import Path
 
-from . import manifest, silver_iex
+from . import manifest, silver_iex, silver_weather
 from .bronze import BronzeStore
 from .sources import boundaries, era5, gfs, iex
 
@@ -30,6 +31,7 @@ ROOT = Path("data/bronze")
 PLAN = ROOT / "plans" / "gfs_plan.json"
 TRACKED = Path("manifests")
 SILVER_IEX = Path("data/silver/iex")
+SILVER_WEATHER = Path("data/silver/weather")
 
 
 def _latest_adm1(store: BronzeStore) -> dict:
@@ -139,7 +141,7 @@ def main(argv=None) -> None:
     m = sub.add_parser("manifest")
     m.add_argument("action", choices=["export", "compare"])
     s = sub.add_parser("silver")
-    s.add_argument("source", choices=["iex"])
+    s.add_argument("source", choices=["iex", "weather"])
     sub.add_parser("summary")
     sub.add_parser("verify")
     a = p.parse_args(argv)
@@ -159,6 +161,10 @@ def main(argv=None) -> None:
         res = (manifest.export(store, TRACKED, PLAN) if a.action == "export"
                else manifest.compare(store, TRACKED / "bronze_manifest.jsonl"))
         print(json.dumps(res, indent=1))
+    elif a.cmd == "silver" and a.source == "weather":
+        plan_path = PLAN if PLAN.exists() else TRACKED / "gfs_plan.json"
+        rep = silver_weather.build(BronzeStore(ROOT), SILVER_WEATHER, json.loads(plan_path.read_text()))
+        print(json.dumps({k: v for k, v in rep.items() if k != "schemas"}, indent=1, default=str))
     elif a.cmd == "silver":
         rep = silver_iex.build(BronzeStore(ROOT), SILVER_IEX)
         print(json.dumps({"row_counts": rep["row_counts"], "checks": rep["checks"],
