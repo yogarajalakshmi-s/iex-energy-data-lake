@@ -304,7 +304,8 @@ def calendar(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ registry
-STRICT = "deterministic, or source availability timestamp recorded and <= cutoff"
+STRICT = ("conditional on the provisional cutoff (10:00 IST D-1, a design assumption): "
+          "deterministic, or source availability timestamp recorded and <= cutoff")
 ASSUMED = ("assumed: delivery day X results public at X-1 15:00 IST (secondary evidence, unverified); "
            "source day used only if assumed availability <= cutoff; values are the 2026-11-28 API snapshot, not original publications")
 NEVER = "not available at cutoff (target-interval outcome or retrospective)"

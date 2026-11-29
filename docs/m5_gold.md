@@ -1,6 +1,6 @@
 # M5 — Gold forecasting table
 
-Status: **complete, awaiting approval before M6.** Built 2026-11-29 from the Silver tables (no new downloads,
+Status: **approved.** Built 2026-11-29 from the Silver tables (no new downloads,
 no model training).
 
 ```bash
@@ -150,7 +150,9 @@ and the 7-day mean for the first 7 days (672), `mkt_missing_reason = before_coll
 | `metadata` | 23: timestamps, cutoff, target provenance, run init/availability/valid, missingness reasons | no |
 
 - **Strict allowlist (22):** calendar features, the GFS features and their availability indicators. Each is
-  either deterministic or backed by a recorded source timestamp ≤ cutoff. It contains **no market history**,
+  either deterministic or backed by a recorded source timestamp ≤ cutoff. "Strict" is **conditional on the
+  provisional cutoff** (10:00 IST D−1, itself an assumption): a different cutoff would change which runs are
+  eligible. It contains **no market history**,
   because IEX publication times cannot be verified.
 - **Assumption-based allowlist (31):** the strict list plus the 9 market features, valid only under A1.
 - Calendar features are `cal_interval_of_day`, `cal_hour_ist`, `cal_day_of_week_ist`, `cal_is_weekend_ist` and
@@ -173,8 +175,9 @@ and the 7-day mean for the first 7 days (672), `mkt_missing_reason = before_coll
 | With ERA5 diagnostics | 768: ERA5 also covers the late hours of 09-05 and the early hours of 09-13 (it is not limited to the 7 days) |
 
 **Seven days are not enough for weather-based model evaluation.**
-- 672 intervals correspond to 7 daily cutoffs and 7 forecast runs, so there are only 7 independent forecast
-  samples, all in one week of the monsoon season.
+- 672 intervals correspond to 7 daily cutoffs and 7 forecast runs: **7 daily forecast cases**, all in one week
+  of the monsoon season. They are not necessarily statistically independent (consecutive days share weather
+  regimes and market conditions), so the effective sample is smaller still.
 - Within that week, 469 of the 672 targets (69.8%) sit at the Rs 10,000 ceiling, compared with 42.6%
   (3,680 of 8,640) across all 90 days. Little price variation is left to explain.
 - Any weather effect estimated from them would be dominated by noise and by season and day effects.

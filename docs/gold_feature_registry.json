@@ -387,7 +387,7 @@
    "unit": null,
    "derivation": "= interval_no",
    "source_lineage": "calendar",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "int16"
   },
   {
@@ -396,7 +396,7 @@
    "unit": null,
    "derivation": "IST hour of block start",
    "source_lineage": "calendar",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "int16"
   },
   {
@@ -405,7 +405,7 @@
    "unit": null,
    "derivation": "0 = Monday",
    "source_lineage": "calendar",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "int16"
   },
   {
@@ -414,7 +414,7 @@
    "unit": null,
    "derivation": "Saturday or Sunday",
    "source_lineage": "calendar",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "bool"
   },
   {
@@ -423,7 +423,7 @@
    "unit": null,
    "derivation": "IST month",
    "source_lineage": "calendar",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "int16"
   },
   {
@@ -432,7 +432,7 @@
    "unit": "degC",
    "derivation": "Kerala 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -441,7 +441,7 @@
    "unit": "degC",
    "derivation": "Kerala 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -450,7 +450,7 @@
    "unit": "%",
    "derivation": "Kerala 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -459,7 +459,7 @@
    "unit": "m/s",
    "derivation": "Kerala 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -468,7 +468,7 @@
    "unit": "m/s",
    "derivation": "Kerala 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -477,7 +477,7 @@
    "unit": "degC",
    "derivation": "Sikkim 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -486,7 +486,7 @@
    "unit": "degC",
    "derivation": "Sikkim 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -495,7 +495,7 @@
    "unit": "%",
    "derivation": "Sikkim 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -504,7 +504,7 @@
    "unit": "m/s",
    "derivation": "Sikkim 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -513,7 +513,7 @@
    "unit": "m/s",
    "derivation": "Sikkim 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -522,7 +522,7 @@
    "unit": "degC",
    "derivation": "Goa 2 m air temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).t2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -531,7 +531,7 @@
    "unit": "degC",
    "derivation": "Goa 2 m dew point temperature; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).d2m_c; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -540,7 +540,7 @@
    "unit": "%",
    "derivation": "Goa 2 m relative humidity; area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).rh2m_pct; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -549,7 +549,7 @@
    "unit": "m/s",
    "derivation": "Goa 10 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind10m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -558,7 +558,7 @@
    "unit": "m/s",
    "derivation": "Goa 100 m wind speed (area-weighted mean of cell speeds); area-weighted state mean ('area' weights) of the selected GFS run at weather_hour_utc",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight).wind100m_speed_mean_ms; records in gold_weather_lineage",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff (run = max S3 Last-Modified over required records)",
    "dtype": "float64"
   },
   {
@@ -567,7 +567,7 @@
    "unit": "h",
    "derivation": "valid - init of the selected run",
    "source_lineage": "silver/weather/state_hourly (GFS 0.25 GRIB2 via gfs_grid_hourly x grid_state_weight)",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "Int16"
   },
   {
@@ -576,7 +576,7 @@
    "unit": null,
    "derivation": "all 15 GFS features non-null",
    "source_lineage": "derived",
-   "availability_policy": "deterministic, or source availability timestamp recorded and <= cutoff",
+   "availability_policy": "conditional on the provisional cutoff (10:00 IST D-1, a design assumption): deterministic, or source availability timestamp recorded and <= cutoff",
    "dtype": "bool"
   },
   {

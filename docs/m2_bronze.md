@@ -10,7 +10,7 @@ uv run pytest -q                                   # all tests, no network
 PYTHONPATH=src uv run python -m iex_lake.cli gfs-plan        # HEAD survey -> data/bronze/plans/gfs_plan.json
 PYTHONPATH=src uv run python -m iex_lake.cli bronze all      # iex, boundaries, era5, gfs (resumable)
 PYTHONPATH=src uv run python -m iex_lake.cli bronze iex --refresh   # re-fetch: records unchanged/revised
-PYTHONPATH=src uv run python -m iex_lake.cli summary | verify
+PYTHONPATH=src uv run python -m iex_lake.cli summary   # or: verify
 ```
 
 `PYTHONPATH=src` works around a macOS issue on this machine (see §8). Tests set `pythonpath = ["src"]`.
@@ -136,7 +136,10 @@ whose only difference is Open-Meteo's `generationtime_ms`) or `missing_or_differ
 1,714 / 1,714 byte-identical (1,704 first versions + 10 ERA5 refresh versions).
 
 Expected differences on a rebuild elsewhere, which are recorded rather than hidden:
-- ERA5: different `generationtime_ms` → new byte version, same data hash.
+- ERA5: different `generationtime_ms` → new byte version, same data hash. Only the third ERA5 version of each
+  chunk records `data_sha256_excl_volatile`, so on a fresh rebuild the 10 earlier reference versions can only
+  match byte-for-byte; they will show as `missing_or_different` even when the data is unchanged (M6). The
+  M6 validator recomputes the data hash from the stored objects: all 5 revised ERA5 keys are data-identical.
 - IEX: the API returns its current state; if IEX has revised values, the rebuild records a `revised`
   version and Silver's `value_revised` check lists the changed values.
 - GFS: S3 objects are immutable per run; the byte ranges are re-read from the `.idx` files.

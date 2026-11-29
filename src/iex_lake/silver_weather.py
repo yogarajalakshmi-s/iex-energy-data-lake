@@ -28,6 +28,7 @@ import pandas as pd
 
 from . import config, spatial
 from .bronze import BronzeStore
+from .sources.era5 import data_sha256 as era5_data_sha256
 
 TZ_IST = "Asia/Kolkata"
 GFS_GRID = {"gridType": "regular_ll", "Ni": 1440, "Nj": 721, "latitudeOfFirstGridPointInDegrees": 90.0,
@@ -202,7 +203,8 @@ def build_era5(store: BronzeStore):
     issues, frames = [], []
     for key, r in sorted(latest.items()):
         versions = {e["sha256"]: e for e in manifest if e["logical_key"] == key}
-        data_hashes = {e["extra"].get("data_sha256_excl_volatile") for e in versions.values()} - {None}
+        # recomputed from every stored version (early versions predate the recorded data hash)
+        data_hashes = {era5_data_sha256((store.root / e["local_path"]).read_bytes()) for e in versions.values()}
         if len(data_hashes) > 1:
             issues.append({"check": "era5_data_revised_between_versions", "severity": "warning", "detail": key})
         docs = json.loads((store.root / r["local_path"]).read_bytes())

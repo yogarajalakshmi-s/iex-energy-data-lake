@@ -225,6 +225,32 @@ def test_run_availability_is_max_over_required_records():
     assert (day(df, "2026-09-05").wx_gfs_init_utc == ts("2026-09-03T18:00")).all()
 
 
+def test_failed_grib_check_makes_run_ineligible():
+    msg, sh = weather()
+    bad = (msg.init_utc == ts("2026-09-04T00:00")) & (msg.step_h == 25) & (msg.column == "dpt2m_k")
+    msg.loc[bad, "check_grid_matches"] = False
+    df, cand, *_ = assemble(None, msg, sh)
+    assert status(cand, "2026-09-05", "2026-09-04T00:00").status == "incomplete_coverage"
+    assert (day(df, "2026-09-05").wx_gfs_init_utc == ts("2026-09-03T18:00")).all()
+
+
+@pytest.mark.parametrize("upload, expected", [("2026-09-04T04:30:00", "selected"),          # == cutoff: eligible
+                                               ("2026-09-04T04:30:01", "available_after_cutoff")])
+def test_availability_boundary_at_cutoff(upload, expected):
+    runs = [r if r[0] != "2026-09-04T00:00" else (r[0], r[1], upload) for r in RUNS]
+    _, cand, *_ = assemble(None, *weather(runs))
+    assert status(cand, "2026-09-05", "2026-09-04T00:00").status == expected
+
+
+def test_allowlists_contain_no_timestamp_or_lineage_columns(built):
+    df, _, _, reg, _ = built
+    for c in reg["allowlists"]["assumption_based"]:
+        assert not str(df[c].dtype).startswith("datetime"), c
+        assert not c.endswith(("_utc", "_id", "_sha256", "_version", "_index", "_reason", "_basis")), c
+        assert c.startswith("cal_") or not c.endswith("_ist"), c  # cal_*_ist are IST calendar parts, not timestamps
+        assert df[c].dtype != object, c  # no string/lineage columns
+
+
 def test_weather_coverage_boundaries(built):
     df = built[0]
     covered = sorted({str(d) for d in df.loc[df.wx_gfs_available, "delivery_date"]})

@@ -1,0 +1,408 @@
+{
+ "summary": {
+  "n_checks": 31,
+  "n_passed": 31,
+  "failed": []
+ },
+ "checks": [
+  {
+   "layer": "bronze",
+   "check": "local_store_matches_tracked_manifest",
+   "passed": true,
+   "evidence": {
+    "reference_objects": 1714,
+    "byte_identical": 1714,
+    "data_identical_only": 0,
+    "missing_or_different": 0
+   }
+  },
+  {
+   "layer": "bronze",
+   "check": "object_sha256_and_size_recomputed",
+   "passed": true,
+   "evidence": {
+    "objects": 1714,
+    "bytes": 1265055005,
+    "mismatches": []
+   }
+  },
+  {
+   "layer": "bronze",
+   "check": "tracked_manifest_portable",
+   "passed": true,
+   "evidence": {
+    "events": 1729
+   }
+  },
+  {
+   "layer": "bronze",
+   "check": "provenance_fields_complete",
+   "passed": true,
+   "evidence": {
+    "required": [
+     "source_file_id",
+     "source_organization",
+     "source_url",
+     "original_filename",
+     "local_path",
+     "retrieval_ts_utc",
+     "sha256",
+     "size_bytes",
+     "version",
+     "event",
+     "request",
+     "publication_ts_utc or publication_ts_status"
+    ],
+    "incomplete": []
+   }
+  },
+  {
+   "layer": "bronze",
+   "check": "revisions_preserved_and_classified",
+   "passed": true,
+   "evidence": {
+    "events": {
+     "new": 1704,
+     "unchanged": 15,
+     "revised": 10
+    },
+    "revised_keys": 5,
+    "volatile_metadata_only": 5,
+    "substantive": [],
+    "note": "ERA5 revisions differ only in generationtime_ms"
+   }
+  },
+  {
+   "layer": "silver_iex",
+   "check": "national_90_days_8640_unique",
+   "passed": true,
+   "evidence": {
+    "rows": 8640,
+    "days": 90
+   }
+  },
+  {
+   "layer": "silver_iex",
+   "check": "mcp_mcv_present",
+   "passed": true,
+   "evidence": {
+    "missing_mcp": 0,
+    "missing_mcv": 0
+   }
+  },
+  {
+   "layer": "silver_iex",
+   "check": "all_13_bid_areas_complete",
+   "passed": true,
+   "evidence": {
+    "A1": 8640,
+    "A2": 8640,
+    "E1": 8640,
+    "E2": 8640,
+    "N1": 8640,
+    "N2": 8640,
+    "N3": 8640,
+    "S1": 8640,
+    "S2": 8640,
+    "S3": 8640,
+    "W1": 8640,
+    "W2": 8640,
+    "W3": 8640
+   }
+  },
+  {
+   "layer": "silver_iex",
+   "check": "daily_volume_and_price_reconciliation",
+   "passed": true,
+   "evidence": {
+    "rows": 540,
+    "status": {
+     "ok": 540
+    },
+    "max_abs_diff": {
+     "final_scheduled_volume_mwh": 0.0675,
+     "mcp_simple_mean_rs_per_mwh": 0.0069,
+     "mcp_volume_weighted_rs_per_mwh": 0.005,
+     "mcv_mwh": 0.0675,
+     "purchase_bid_mwh": 0.085,
+     "sell_bid_mwh": 0.085
+    }
+   }
+  },
+  {
+   "layer": "silver_iex",
+   "check": "mcv_mwh_is_mw_x_0_25",
+   "passed": true,
+   "evidence": null
+  },
+  {
+   "layer": "silver_weather",
+   "check": "weather_report_zero_failed_checks",
+   "passed": true,
+   "evidence": {
+    "failed": 0,
+    "warnings": 2,
+    "documented_limitations": 6
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "gfs_variables_heights_units",
+   "passed": true,
+   "evidence": {
+    "dpt2m_k": "2 m, K, 208 records",
+    "rh2m_pct": "2 m, %, 208 records",
+    "tmp2m_k": "2 m, K, 208 records",
+    "ugrd100m_ms": "100 m, m s**-1, 208 records",
+    "ugrd10m_ms": "10 m, m s**-1, 208 records",
+    "vgrd100m_ms": "100 m, m s**-1, 208 records",
+    "vgrd10m_ms": "10 m, m s**-1, 208 records"
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "era5_variables_present",
+   "passed": true,
+   "evidence": {
+    "columns": [
+     "temperature_2m_orig",
+     "dew_point_2m_orig",
+     "relative_humidity_2m_orig",
+     "wind_speed_10m_orig",
+     "wind_speed_100m_orig"
+    ]
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "no_missing_grid_values",
+   "passed": true,
+   "evidence": null
+  },
+  {
+   "layer": "silver_weather",
+   "check": "hourly_coverage_7_days",
+   "passed": true,
+   "evidence": {
+    "2026-09-06": [
+     24,
+     24
+    ],
+    "2026-09-07": [
+     24,
+     24
+    ],
+    "2026-09-08": [
+     24,
+     24
+    ],
+    "2026-09-09": [
+     24,
+     24
+    ],
+    "2026-09-10": [
+     24,
+     24
+    ],
+    "2026-09-11": [
+     24,
+     24
+    ],
+    "2026-09-12": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "two_runs_overlap",
+   "passed": true,
+   "evidence": {
+    "run_a": "2026-09-04 18:00:00+00:00",
+    "run_b": "2026-09-05 00:00:00+00:00",
+    "shared_valid_hours": 26
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "weights_normalised",
+   "passed": true,
+   "evidence": {
+    "max_abs_dev": 2.220446049250313e-16
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "geographic_coverage",
+   "passed": true,
+   "evidence": {
+    "districts": 20,
+    "states": [
+     "Goa",
+     "Kerala",
+     "Sikkim"
+    ],
+    "min_district_coverage_fraction": 0.9999999999999964,
+    "no_cell_centre": [
+     "South District"
+    ]
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "summaries_complete_and_recomputable",
+   "passed": true,
+   "evidence": {
+    "district_rows": 16000,
+    "state_rows": 2400,
+    "kerala_t2m_recomputed": 23.575732793374925,
+    "stored": 23.57573279337493
+   }
+  },
+  {
+   "layer": "silver_weather",
+   "check": "kochi_lookup_reproducible",
+   "passed": true,
+   "evidence": {
+    "cell": "10.00_76.25",
+    "km": 7.843,
+    "gfs_t2m_c": [
+     29.11,
+     29.173
+    ]
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "gold_report_zero_failed_checks",
+   "passed": true,
+   "evidence": {
+    "checks": 21,
+    "warnings": 3
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "8640_unique_intervals_equal_independent_calendar",
+   "passed": true,
+   "evidence": {
+    "rows": 8640,
+    "columns": 87,
+    "days": 90
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "target_equals_silver_mcp",
+   "passed": true,
+   "evidence": null
+  },
+  {
+   "layer": "gold",
+   "check": "weather_coverage_672_and_null_outside",
+   "passed": true,
+   "evidence": {
+    "with": 672,
+    "without": 7968,
+    "reasons": {
+     "outside_supplementary_window": 7776,
+     "no_eligible_complete_run": 192
+    }
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "run_selection_recomputed_independently",
+   "passed": true,
+   "evidence": {
+    "mismatched_days": [],
+    "selected": {
+     "2026-09-06": {
+      "init": "2026-09-05 00:00:00+00:00",
+      "availability": "2026-09-05 04:00:51+00:00",
+      "n_eligible": 2
+     },
+     "2026-09-07": {
+      "init": "2026-09-06 00:00:00+00:00",
+      "availability": "2026-09-06 03:47:12+00:00",
+      "n_eligible": 1
+     },
+     "2026-09-08": {
+      "init": "2026-09-07 00:00:00+00:00",
+      "availability": "2026-09-07 04:01:16+00:00",
+      "n_eligible": 1
+     },
+     "2026-09-09": {
+      "init": "2026-09-08 00:00:00+00:00",
+      "availability": "2026-09-08 03:59:26+00:00",
+      "n_eligible": 1
+     },
+     "2026-09-10": {
+      "init": "2026-09-09 00:00:00+00:00",
+      "availability": "2026-09-09 04:00:35+00:00",
+      "n_eligible": 1
+     },
+     "2026-09-11": {
+      "init": "2026-09-10 00:00:00+00:00",
+      "availability": "2026-09-10 03:57:51+00:00",
+      "n_eligible": 1
+     },
+     "2026-09-12": {
+      "init": "2026-09-11 00:00:00+00:00",
+      "availability": "2026-09-11 04:02:06+00:00",
+      "n_eligible": 1
+     }
+    }
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "selected_runs_available_by_cutoff",
+   "passed": true,
+   "evidence": {
+    "min_margin_min": 27.9
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "weather_values_match_silver_at_floor_hour",
+   "passed": true,
+   "evidence": null
+  },
+  {
+   "layer": "gold",
+   "check": "market_lag1_recomputed_and_cutoff_eligible",
+   "passed": true,
+   "evidence": {
+    "non_null": 8544,
+    "assumed_pub_of_D-1_before_cutoff_h": 19.0
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "allowlists_explicit_and_clean",
+   "passed": true,
+   "evidence": {
+    "strict": 22,
+    "assumption_based": 31,
+    "bad_role": [],
+    "bad_name": []
+   }
+  },
+  {
+   "layer": "gold",
+   "check": "target_derived_flags_and_era5_excluded",
+   "passed": true,
+   "evidence": null
+  },
+  {
+   "layer": "gold",
+   "check": "tracked_registry_copy_current",
+   "passed": true,
+   "evidence": {
+    "path": "docs/gold_feature_registry.json"
+   }
+  }
+ ]
+}

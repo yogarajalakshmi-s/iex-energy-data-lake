@@ -9,6 +9,7 @@
     uv run python -m iex_lake.cli silver iex          # Bronze IEX JSON -> data/silver/iex/*.parquet
     uv run python -m iex_lake.cli silver weather      # GRIB2/ERA5/boundaries -> data/silver/weather/*.parquet
     uv run python -m iex_lake.cli gold                # Silver -> data/gold/ (+ docs/gold_feature_registry.json)
+    uv run python -m iex_lake.cli validate            # end-to-end checks of real Bronze/Silver/Gold -> docs/m6_validation_report.json
 
 On macOS, if `No module named iex_lake` appears (the venv's .pth file gets the
 `hidden` flag and Python skips it), prefix commands with PYTHONPATH=src.
@@ -24,7 +25,7 @@ import collections
 import json
 from pathlib import Path
 
-from . import gold, manifest, silver_iex, silver_weather
+from . import gold, manifest, silver_iex, silver_weather, validate
 from .bronze import BronzeStore
 from .sources import boundaries, era5, gfs, iex
 
@@ -146,6 +147,7 @@ def main(argv=None) -> None:
     s = sub.add_parser("silver")
     s.add_argument("source", choices=["iex", "weather"])
     sub.add_parser("gold")
+    sub.add_parser("validate")
     sub.add_parser("summary")
     sub.add_parser("verify")
     a = p.parse_args(argv)
@@ -179,6 +181,9 @@ def main(argv=None) -> None:
                                               "selected_runs", "market_history")}
                          | {"validation": {k: rep["validation"][k] for k in ("n_failed_checks", "failed_checks", "n_warnings")}},
                          indent=1, default=str))
+    elif a.cmd == "validate":
+        res = validate.run(ROOT, TRACKED, SILVER_IEX, SILVER_WEATHER, GOLD, REGISTRY_COPY, Path("docs/m6_validation_report.json"))
+        print(json.dumps(res["summary"], indent=1))
     elif a.cmd == "verify":
         verify()
     else:

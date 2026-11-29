@@ -147,6 +147,29 @@ def test_era5_units_times_and_intermediary_flag(tmp_path):
     assert (e["role"] == "retrospective_observation_not_a_feature").all()
 
 
+def test_era5_revision_classified_from_stored_bytes(tmp_path):
+    """Early versions carry no recorded data hash: the check must recompute it from each stored object."""
+    st = BronzeStore(tmp_path / "b")
+    times = [f"2026-09-05T{h:02d}:00" for h in range(24)]
+
+    def put(gen, temp, extra):
+        docs = [{"latitude": lat, "longitude": lon, "generationtime_ms": gen, "hourly_units": {"time": "iso8601", **sw.ERA5_ORIG},
+                 "hourly": {"time": times, "temperature_2m": [temp] * 24, "dew_point_2m": [23.0] * 24,
+                            "relative_humidity_2m": [80] * 24, "wind_speed_10m": [18.0] * 24, "wind_speed_100m": [36.0] * 24}}
+                for lat, lon in CELLS]
+        st.store(json.dumps(docs).encode(), Retrieval(
+            logical_key="era5_open_meteo/kerala/x/chunk00", source_organization="Open-Meteo", source_url="x",
+            original_filename="x", ext="json", extra={"lattice_points": CELLS, **extra}))
+
+    put(0.1, 27.0, {})                                   # v1: no recorded data hash
+    put(0.2, 27.0, {})                                   # v2: only generationtime_ms differs
+    _, issues = sw.build_era5(st)
+    assert not [i for i in issues if i["check"] == "era5_data_revised_between_versions"]
+    put(0.3, 28.0, {"data_sha256_excl_volatile": "x"})  # v3: real data change
+    _, issues = sw.build_era5(st)
+    assert [i for i in issues if i["check"] == "era5_data_revised_between_versions"]
+
+
 def test_era5_missing_values_kept_null(tmp_path):
     e, _ = sw.build_era5(era5_store(tmp_path, temp=[None] + [27.0] * 23))
     assert e["t2m_c"].isna().sum() == len(CELLS)  # not filled
