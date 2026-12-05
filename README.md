@@ -1,4 +1,4 @@
-# IEX Day-Ahead Market data lake (Arborum Labs take-home)
+# IEX Day-Ahead Market data lake
 
 A reproducible, point-in-time-aware data lake for forecasting the national market clearing price (MCP) of the
 Indian Energy Exchange (IEX) Day-Ahead Market (DAM). It has three layers (Bronze, Silver, Gold).
